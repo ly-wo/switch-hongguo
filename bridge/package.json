@@ -1,0 +1,15 @@
+{
+  "name": "hongguo-switch-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LAN bridge for hongguo-switch (GPL-3.0, adapted from hongguo-drama web sources)",
+  "license": "GPL-3.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node ../test/bridge-logic.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

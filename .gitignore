@@ -1,0 +1,58 @@
+# Local build outputs
+dist/
+localbuild/
+.build/
+build/
+ci-artifacts/
+tools/
+.tools/
+native/build-switch/
+native/build-switch-debug/
+native/build-ci-release/
+native/build-ci-debug/
+native/host-tests/build-*/
+native/host-tests/ -DCMAKE_BUILD_TYPE=*/
+
+# Hardware / design / secrets (not for publication)
+hardware-debug/
+design/
+*.keys
+.env
+.env.*
+prod.keys
+**/prod.keys
+
+# Switch / toolchain binaries
+*.nro
+*.nsp
+*.elf
+*.o
+*.a
+*.nacp
+*.npdm
+*.nso
+*.pfs0
+*.nca
+*.nsz
+
+# Host test binaries (not sources)
+native/host-tests/hongguo_*
+
+# Archives (allow committed fixture HTML; ignore ad-hoc zips)
+*.zip
+!test/fixtures/**
+
+# Logs and caches
+*.log
+*.jsonl
+.cache/
+__pycache__/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~

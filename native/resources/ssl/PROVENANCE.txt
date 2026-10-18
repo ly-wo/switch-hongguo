@@ -1,0 +1,4 @@
+cacert.pem
+Source: https://curl.se/ca/cacert.pem (Mozilla CA bundle, maintained by curl project)
+Retrieved for romfs:/ssl/cacert.pem — used by CPR/curl with VerifySsl on Switch.
+Do not edit; refresh periodically from the official URL.

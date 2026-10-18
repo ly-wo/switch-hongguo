@@ -1,0 +1,25 @@
+hongguo-switch — Nintendo Switch Homebrew port
+=============================================
+
+本仓库为红果短剧相关内容的 Switch 移植，整体以 GNU GPL v3.0 授权（见 LICENSE）。
+
+主交付物
+--------
+- **hongguo-native**（`native/`）：Borealis UI + libmpv，直连 hongguoduanju.com 公开网页取址与明文 MP4 播放，**无需 PC**。
+- 公开发布版本见 `native/VERSION`；首发公开号为 **0.1.0**，功能对应当前原生栈，内部开发验收基线为 **0.1.11**。
+
+遗留 Web 桥接栈
+--------------
+- `bridge/`、`switch/`：局域网 Node 桥接 + libnx 启动器 + 系统 WebApplet（HTML5 `<video>`），**非**主交付路径。
+- 桥接逻辑自 [jackotom/hongguo-drama](https://github.com/jackotom/hongguo-drama) 公开网页路径移植；不包含桌面版全部来源、CENC 解密或付费解锁。
+
+第三方
+------
+- libnx / devkitA64 / devkitPro portlibs（switch-libmpv、switch-curl、switch-ffmpeg、switch-sdl2 等）：见 devkitPro 与各包许可证
+-  vendored：`native/deps/borealis`、`native/deps/cpr`、`native/deps/pystring`（见 `native/deps/MANIFEST.md`）
+- CA 证书：`native/resources/ssl/cacert.pem`（来源见同目录 PROVENANCE.txt）
+
+构建与发布
+----------
+- GitHub Actions 工作流 `.github/workflows/build.yml` 交叉编译 NRO 与 SD 安装 ZIP；**不**收录或处理 Nintendo `prod.keys`。
+- 可选 forwarder **输入包**（`forwarder-input-*.zip`）为无签名材料；最终 NSP 须由用户在本机使用自有密钥工具打包。

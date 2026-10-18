@@ -1,0 +1,125 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install host build deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake ninja-build g++ pkg-config
+      - name: Validate fixtures
+        run: bash native/scripts/validate-fixtures.sh
+      - name: Host regression tests
+        env:
+          HONGGUO_PARALLEL_JOBS: 4
+        run: bash native/scripts/run-host-tests.sh
+
+  build:
+    needs: host-test
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:20251117
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install container host tools
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq cmake ninja-build python3 zip pkg-config git
+      - name: Prepare empty CI output directory
+        run: rm -rf /tmp/hongguo-ci-out && mkdir -p /tmp/hongguo-ci-out
+      - name: Switch Release + Debug build
+        env:
+          HONGGUO_CI_OUT: /tmp/hongguo-ci-out
+          HONGGUO_PARALLEL_JOBS: 4
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: bash native/scripts/build-ci.sh
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: hongguo-native-${{ github.sha }}
+          path: |
+            /tmp/hongguo-ci-out/hongguo-native-*.nro
+            /tmp/hongguo-ci-out/hongguo-native-*.elf
+            /tmp/hongguo-ci-out/hongguo-native-*-sd-install.zip
+            /tmp/hongguo-ci-out/forwarder-input-*.zip
+            /tmp/hongguo-ci-out/SHA256SUMS
+            /tmp/hongguo-ci-out/build-manifest.json
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: hongguo-native-${{ github.sha }}
+          path: release-assets
+      - name: Prepare release metadata
+        run: |
+          VERSION="$(tr -d '\r\n' < native/VERSION)"
+          echo "HONGGUO_RELEASE_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "HONGGUO_RELEASE_TAG=v${VERSION}" >> "$GITHUB_ENV"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          expected_ref="refs/tags/${HONGGUO_RELEASE_TAG}"
+          if [[ "${GITHUB_REF}" != "${expected_ref}" ]]; then
+            echo "GITHUB_REF ${GITHUB_REF} != ${expected_ref}" >&2
+            exit 1
+          fi
+          if gh release view "${HONGGUO_RELEASE_TAG}" >/dev/null 2>&1; then
+            draft="$(gh release view "${HONGGUO_RELEASE_TAG}" --json isDraft -q .isDraft)"
+            if [[ "${draft}" != "true" ]]; then
+              echo "Release ${HONGGUO_RELEASE_TAG} is already published; refusing to modify assets" >&2
+              exit 1
+            fi
+            echo "Resuming existing draft ${HONGGUO_RELEASE_TAG}"
+          else
+            gh release create "${HONGGUO_RELEASE_TAG}" \
+              --verify-tag \
+              --draft \
+              --title "hongguo-native ${HONGGUO_RELEASE_TAG}" \
+              --notes "Automated release from ${HONGGUO_RELEASE_TAG}. See README for public version numbering."
+          fi
+          assets=(
+            "release-assets/hongguo-native-${HONGGUO_RELEASE_VERSION}.nro"
+            "release-assets/hongguo-native-debug-${HONGGUO_RELEASE_VERSION}.nro"
+            "release-assets/hongguo-native-debug-${HONGGUO_RELEASE_VERSION}.elf"
+            "release-assets/hongguo-native-${HONGGUO_RELEASE_VERSION}-sd-install.zip"
+            "release-assets/forwarder-input-${HONGGUO_RELEASE_VERSION}.zip"
+            "release-assets/SHA256SUMS"
+            "release-assets/build-manifest.json"
+          )
+          for path in "${assets[@]}"; do
+            if [[ ! -s "${path}" ]]; then
+              echo "missing or empty release asset: ${path}" >&2
+              exit 1
+            fi
+          done
+          gh release upload "${HONGGUO_RELEASE_TAG}" "${assets[@]}"
+          gh release edit "${HONGGUO_RELEASE_TAG}" --draft=false

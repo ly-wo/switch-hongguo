@@ -1,0 +1,5 @@
+# Copy to sdmc:/switch/.hongguo-native/telemetry.ini to opt in.
+# Use the LAN IPv4 printed by scripts/Start-Telemetry.ps1.
+enabled=false
+host=192.168.1.23
+port=28772

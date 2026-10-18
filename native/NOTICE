@@ -1,0 +1,3 @@
+hongguo-switch native/ incorporates GPL-3.0 code from wiliwili (mpv_core.cpp/hpp,
+event_helper) and nx-hbloader-style forwarder sources, adapted for hongguo-native.
+See upstream wiliwili-yoga and NOTICE in repository root.

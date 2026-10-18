@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>红果短剧</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="app-header" id="app-header">
+      <div class="brand-row">
+        <div class="brand" aria-hidden="true">红果短剧</div>
+      </div>
+      <nav class="main-nav" id="main-nav" aria-label="主导航">
+        <button type="button" class="nav-item" data-tab="browse" tabindex="0">首页</button>
+        <button type="button" class="nav-item" data-tab="search" tabindex="0">搜索</button>
+        <button type="button" class="nav-item" data-tab="history" tabindex="0">最近</button>
+        <button type="button" class="nav-item" data-tab="id" tabindex="0">剧集 ID</button>
+      </nav>
+    </header>
+    <p class="app-message hidden" id="app-message" role="status" aria-live="polite"></p>
+
+    <section class="screen screen-browse" id="screen-browse">
+      <div class="screen-toolbar">
+        <label class="field-label" for="category">分类</label>
+        <select id="category" tabindex="0">
+          <option value="real-drama">真人剧</option>
+          <option value="comic-drama">漫剧</option>
+          <option value="ai-drama">AI剧</option>
+        </select>
+        <button type="button" class="btn" id="btn-refresh" tabindex="0">刷新</button>
+      </div>
+      <div class="card-grid" id="browse-grid" tabindex="-1"></div>
+      <div class="pager-bar">
+        <button type="button" class="btn" id="page-prev" tabindex="0">上一页</button>
+        <span class="pager-label" id="page-label">第 1 页</span>
+        <button type="button" class="btn" id="page-next" tabindex="0">下一页</button>
+      </div>
+    </section>
+
+    <section class="screen screen-search hidden" id="screen-search">
+      <div class="screen-toolbar">
+        <input id="search-q" class="field-grow" type="text" placeholder="搜索剧名" maxlength="80" tabindex="0">
+        <button type="button" class="btn btn-accent" id="btn-search" tabindex="0">搜索</button>
+      </div>
+      <div class="card-grid" id="search-grid" tabindex="-1"></div>
+    </section>
+
+    <section class="screen screen-history hidden" id="screen-history">
+      <p class="screen-hint" id="history-hint">显示本机最近观看的剧集（仅保存在此浏览器）。</p>
+      <div class="card-grid" id="history-grid" tabindex="-1"></div>
+    </section>
+
+    <section class="screen screen-id hidden" id="screen-id">
+      <div class="screen-toolbar">
+        <input id="series-id" class="field-grow" type="text" placeholder="剧集 ID 或分享链接" maxlength="200" tabindex="0">
+        <button type="button" class="btn btn-accent" id="btn-open-id" tabindex="0">打开</button>
+      </div>
+    </section>
+
+    <section class="screen screen-detail hidden" id="screen-detail">
+      <div class="detail-hero">
+        <div class="detail-cover-wrap" id="detail-cover-wrap">
+          <img class="detail-cover" id="detail-cover" alt="">
+          <div class="poster-fallback" id="detail-cover-fallback"></div>
+        </div>
+        <div class="detail-meta">
+          <h1 class="detail-title" id="detail-title"></h1>
+          <p class="detail-sub" id="detail-sub"></p>
+          <button type="button" class="btn" id="btn-back-list" tabindex="0">返回列表</button>
+        </div>
+      </div>
+      <h2 class="section-title">选集</h2>
+      <div class="ep-grid" id="episode-grid" tabindex="-1"></div>
+    </section>
+
+    <section class="screen screen-player hidden" id="screen-player">
+      <div class="player-top">
+        <h1 class="player-title" id="player-title"></h1>
+      </div>
+      <p class="player-error hidden" id="player-error" role="alert"></p>
+      <div class="player-chrome" id="player-chrome">
+        <button type="button" class="btn" id="btn-episode-prev" tabindex="0" disabled>上一集</button>
+        <button type="button" class="btn" id="btn-episode-next" tabindex="0" disabled>下一集</button>
+        <button type="button" class="btn" id="btn-fullscreen-video" aria-pressed="false" tabindex="0">全屏观看</button>
+        <button type="button" class="btn" id="btn-rotate-video" aria-pressed="false" tabindex="0">画面旋转：正常</button>
+        <button type="button" class="btn" id="btn-back-player" tabindex="0">返回选集</button>
+      </div>
+      <div id="video-stage" class="video-stage" aria-label="视频">
+        <div id="video-slot">
+          <video id="video" controls playsinline tabindex="0"></video>
+        </div>
+      </div>
+      <p class="player-hint hidden" id="player-hint"></p>
+    </section>
+  </div>
+  <script src="playback-session.js"></script>
+  <script src="episode-focus.js"></script>
+  <script src="user-message.js"></script>
+  <script src="cover-url.js"></script>
+  <script src="watch-history.js"></script>
+  <script src="focus-nav.js"></script>
+  <script src="player-layout.js"></script>
+  <script src="player-immersive.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

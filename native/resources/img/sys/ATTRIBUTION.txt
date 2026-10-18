@@ -1,0 +1,2 @@
+System status icons (battery/wifi/ethernet light/dark) copied from Borealis resources
+(native/deps/borealis/resources/img/sys). See Borealis Apache-2.0 license in the dependency tree.

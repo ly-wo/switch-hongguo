@@ -1,0 +1,3 @@
+#pragma once
+
+#define HONGGUO_NATIVE_VERSION "@HONGGUO_APP_VERSION@"
