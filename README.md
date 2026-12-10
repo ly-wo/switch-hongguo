@@ -28,6 +28,8 @@ bash native/scripts/build-ci.sh
 
 Windows 开发者仍可使用 `native/scripts/build-native.ps1`（MSYS devkitPro）。详见 [`native/README.md`](native/README.md)。
 
+完整操作步骤见 [NRO 生成流程](native/docs/nro-build-guide.md)：环境准备、本机与 CI 构建、产物校验、SD 安装和真机验收。
+
 ### 真机验收（原生栈，非 CI 保证）
 
 在开发基线上已确认：**画面、音频、全屏、自动下一集**等行为可用。**竖屏握持 / 触控**与部分 UI 细节**未**作为公开发布承诺；请勿假定竖屏硬件已完整验收。
